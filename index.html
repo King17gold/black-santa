@@ -155,7 +155,7 @@
   .chart-status button,.chart-status a{border:1px solid rgba(232,179,75,.6);background:rgba(0,0,0,.35);color:var(--gold-soft);border-radius:999px;padding:12px 18px;font-family:var(--mono);font-size:13px;text-decoration:none;cursor:pointer}
   .deeds-hint{font-family:var(--mono);font-size:12.5px;color:var(--gold-soft);margin:-8px 0 14px;letter-spacing:.04em}
   .chart-frame iframe{display:block;width:100%;height:600px;border:0;background:#0b0b10}
-  #live-chart{display:block;width:100%;height:520px;background:#0b0b10}
+  #live-chart{display:block;width:100%;height:480px;background:#0b0b10}
   .chart-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px dashed var(--line);background:rgba(0,0,0,.28)}
   .chart-tools button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);border-radius:999px;padding:9px 15px;font-family:var(--mono);font-size:12.5px;cursor:pointer}
   .chart-tools button[aria-pressed="true"]{border-color:var(--gold);color:#0c0c0e;background:var(--gold);font-weight:700}
@@ -295,7 +295,7 @@
     .hero{grid-template-columns:1fr;gap:22px;padding-top:30px}
     .hero-copy{padding:8px 0 6px}
     .poster{min-height:0;height:62vw;max-height:480px}
-    .chart-frame iframe{height:540px} #live-chart{height:420px}
+    .chart-frame iframe{height:540px} #live-chart{height:380px}
     .route-grid,.wall{grid-template-columns:1fr}
     .route-grid::before{display:none}
     .checker{grid-template-columns:1fr}
@@ -537,7 +537,7 @@
       <div class="checker-left">
         <h3>Your Christmas deeds</h3>
         <p>Be honest. The reindeer can tell.</p>
-        <p class="deeds-hint" id="deeds-hint">PICK 1 OR 2 DEEDS MAX · 0/2 PICKED</p>
+        <p class="deeds-hint" id="deeds-hint">PICK 1 DEED · 0/1 PICKED</p>
         <div class="deeds" id="deeds"></div>
         <div class="card-form">
           <h4>🎄 Load my Christmas card</h4>
@@ -747,8 +747,8 @@
       b.querySelector(".box").textContent = state[i] ? "✓" : "";
     });
     var hint = document.getElementById("deeds-hint");
-    if (hint) hint.textContent = "PICK 1 OR 2 DEEDS MAX · " + pickedOrder.length + "/2 PICKED" +
-      (pickedOrder.length >= 2 ? " · PICKING ANOTHER REPLACES YOUR FIRST" : "");
+    if (hint) hint.textContent = "PICK 1 DEED · " + pickedOrder.length + "/1 PICKED" +
+      (pickedOrder.length >= 1 ? " · PICKING ANOTHER REPLACES IT" : "");
   }
   deeds.forEach(function(deed, i){
     var b = document.createElement("button");
@@ -759,7 +759,7 @@
         state[i] = false;
         pickedOrder = pickedOrder.filter(function(x){ return x !== i; });
       } else {
-        if (pickedOrder.length >= 2){ var old = pickedOrder.shift(); state[old] = false; }
+        if (pickedOrder.length >= 1){ var old = pickedOrder.shift(); state[old] = false; }
         state[i] = true; pickedOrder.push(i);
       }
       syncDeeds();
@@ -777,17 +777,14 @@
   function updateVerdict(){
     var score = 0, any = false;
     deeds.forEach(function(d,i){ if (state[i]){ score += d.pts; any = true; } });
-    var pct = Math.max(0, Math.min(100, ((score + 5) / 15) * 100));
+    var pct = Math.max(0, Math.min(100, ((score + 3) / 5) * 100));
     meter.style.width = (any ? pct : 0) + "%";
     if (!any){
       verdict = {word:"Unlisted", cls:"mid",
-        text:"Tick your deeds and the list will decide. No deeds, no gifts — that's the rule of the rooftop."};
-    } else if (score >= 4){
+        text:"Pick your one deed and the list will decide. No deed, no gifts — that's the rule of the rooftop."};
+    } else if (score > 0){
       verdict = {word:"Nice 🎁", cls:"nice",
-        text:"Top of the list. Verified, sized right, and giving back — Black Santa is saving you a seat on the sleigh."};
-    } else if (score >= 2){
-      verdict = {word:"Nice-ish", cls:"nice",
-        text:"You're on the right rooftop. One or two more good deeds and the gift sack opens for you."};
+        text:"Top of the list. That is exactly how a holder moves — Black Santa is saving you a seat on the sleigh."};
     } else if (score >= -1){
       verdict = {word:"On the fence", cls:"mid",
         text:"Half coal, half candy. The list is still being written — make it count before Christmas."};
@@ -924,50 +921,48 @@
       c.fillText(blabel, 540, 785);
       badgeY = 76;
     }
-    /* deeds */
+    /* deed: exactly one, centred under the verdict pill */
     var picked = deeds.filter(function(d,i){ return state[i]; });
-    var y = 776 + badgeY;
-    var statsPre = statsList();
-    var deedStep = (picked.length > 5 || statsPre.length > 2) ? 34 : 46;
-    var deedFont = deedStep < 40 ? 28 : 33;
-    c.textAlign = "left";
+    var y = 792 + badgeY;
+    c.textAlign = "center";
     if (!picked.length){
-      c.fillStyle="#b9b2a4"; c.font="italic 500 34px Archivo,sans-serif"; c.textAlign="center";
-      c.fillText("No deeds ticked yet — Santa is watching…", 540, y+10); y += 56;
+      c.fillStyle="#b9b2a4"; c.font="italic 500 36px Archivo,sans-serif";
+      c.fillText("No deed picked yet — Santa is watching…", 540, y); y += 44;
     } else {
-      picked.slice(0,7).forEach(function(d){
-        var bad = d.pts < 0;
-        c.fillStyle = bad ? "#e5322d" : "#57d38a";
-        c.font = "800 " + deedFont + "px Archivo,sans-serif";
-        c.fillText(bad ? "✗" : "✓", 118, y);
-        c.fillStyle = "#f5efe3";
-        fitFont(c, d.label, "600", deedFont, "Archivo,sans-serif", 820);
-        c.fillText(d.label, 168, y);
-        y += deedStep;
-      });
+      var d = picked[0], bad = d.pts < 0;
+      var deedLabel = (bad ? "✗  " : "✓  ") + d.label;
+      fitFont(c, deedLabel, "700", 40, "Archivo,sans-serif", 920);
+      c.fillStyle = bad ? "#ff8a84" : "#f5efe3";
+      c.fillText(deedLabel, 540, y);
+      y += 44;
     }
-    /* stats */
+    /* stats: big readable rows filling the lower card */
     var stats = statsList();
     if (stats.length){
-      y += 8;
-      stats.slice(0,4).forEach(function(s){
-        c.fillStyle = "rgba(255,255,255,.06)"; roundRect(c,100,y-34,880,50,14); c.fill();
-        c.fillStyle = "#f3d18a"; c.font = "600 25px 'IBM Plex Mono',monospace"; c.textAlign="left";
-        c.fillText(s[0], 126, y);
+      var statsTop = y + 18;
+      var rowStep = Math.min(118, Math.floor((1172 - statsTop) / stats.length));
+      var rowH = rowStep - 16;
+      stats.slice(0,4).forEach(function(s, idx){
+        var top = statsTop + idx * rowStep;
+        var mid = top + rowH/2;
+        c.fillStyle = "rgba(255,255,255,.07)"; roundRect(c,88,top,904,rowH,20); c.fill();
+        c.strokeStyle = "rgba(232,179,75,.28)"; c.lineWidth = 2; roundRect(c,88,top,904,rowH,20); c.stroke();
+        c.fillStyle = "#f3d18a"; c.textAlign="left";
+        fitFont(c, s[0], "700", 31, "'IBM Plex Mono',monospace", 330);
+        c.fillText(s[0], 122, mid + 11);
         c.fillStyle = s[0].indexOf("PNL") === 0 ? (s[1].charAt(0) === "-" ? "#ff6b64" : "#57d38a") : "#fff";
         c.textAlign="right";
-        fitFont(c, s[1], "800", 29, "Archivo,sans-serif", 520);
-        c.fillText(s[1], 954, y);
-        c.textAlign="left"; y += 52;
+        fitFont(c, s[1], "800", 46, "Archivo,sans-serif", 520);
+        c.fillText(s[1], 958, mid + 16);
       });
     }
     /* footer */
     c.textAlign = "center";
-    c.fillStyle = "#e8b34b"; c.font = "700 34px Archivo,sans-serif";
-    c.fillText("HOLD $50+  →  POST ON X  →  GET TIPPED BY SANTA", 540, H-112);
-    c.fillStyle = "#b9b2a4"; c.font = "500 27px 'IBM Plex Mono',monospace";
-    var today = new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
-    c.fillText("$BLACK · CA " + CA.slice(0,6) + "…" + CA.slice(-4) + " · @degenbro__ · " + today, 540, H-70);
+    c.fillStyle = "#e8b34b";
+    fitFont(c, "HOLD $50+  →  POST ON X  →  GET TIPPED BY SANTA  @degenbro__", "800", 36, "Archivo,sans-serif", 940);
+    c.fillText("HOLD $50+  →  POST ON X  →  GET TIPPED BY SANTA  @degenbro__", 540, H-112);
+    c.fillStyle = "#f5efe3"; c.font = "700 32px Archivo,sans-serif";
+    c.fillText("Built by @Jamesbuilds01", 540, H-64);
   }
   function cardPost(){
     var u = cleanUser(), picked = deeds.filter(function(d,i){ return state[i] && d.pts>0; });
@@ -1009,23 +1004,29 @@
     var status = document.getElementById("share-status");
     drawCard();
     var text = cardPost();
-    cardCanvas.toBlob(function(blob){
-      var file = blob ? new File([blob], "black-santa-card.png", {type:"image/png"}) : null;
-      if (file && navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
-        navigator.share({files:[file], text:text, title:"My BLACK SANTA Christmas card"})
-          .then(function(){ status.textContent = "Shared 🎅 Merry Christmas!"; })
-          .catch(function(e){ if (e && e.name !== "AbortError") fallbackShare(); });
-      } else fallbackShare();
-      function fallbackShare(){
-        downloadCard();
-        var intent = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
-        status.innerHTML = "Card PNG downloaded — X is opening with your post ready (CA, $BLACK, @degenbro__, #BLACKSANTA). Attach the PNG, add your own words, and post. " +
-          "<a href='" + intent + "' target='_blank' rel='noopener' style='color:var(--gold-soft)'>Open X compose ↗</a>";
-        var a = document.createElement("a");
-        a.href = intent; a.target = "_blank"; a.rel = "noopener";
-        document.body.appendChild(a); a.click(); a.remove();
-      }
-    }, "image/png");
+    var intent = "https://x.com/intent/post?text=" + encodeURIComponent(text);
+    var isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    /* Mobile: native share sheet can attach the PNG directly.
+       Desktop (Favour's ask): X intent route — no popup sheet.
+       X intent URLs cannot attach images, so the card downloads
+       first and the post opens drafted, ready to attach + post. */
+    if (isTouch && navigator.canShare && navigator.share){
+      cardCanvas.toBlob(function(blob){
+        var file = blob ? new File([blob], "black-santa-card.png", {type:"image/png"}) : null;
+        if (file && navigator.canShare({files:[file]})){
+          navigator.share({files:[file], text:text, title:"My BLACK SANTA Christmas card"})
+            .then(function(){ status.textContent = "Shared 🎅 Merry Christmas!"; })
+            .catch(function(e){ if (e && e.name !== "AbortError") intentShare(); });
+        } else intentShare();
+      }, "image/png");
+    } else intentShare();
+    function intentShare(){
+      downloadCard();
+      status.innerHTML = "Card downloaded — attach it to your post on X. " +
+        "<a href='" + intent + "' target='_blank' rel='noopener' style='color:var(--gold-soft)'>Open X post ↗</a>";
+      var win = window.open(intent, "_blank");
+      if (!win) window.location.href = intent; /* popup blocked: go straight to X */
+    }
   });
 
   /* ---------- onchain wallet -> holding, entry, PnL ----------
@@ -1432,7 +1433,7 @@
         priceEl = document.getElementById("chart-price");
     if (!canvas || !box) return;
     var POOL = "8kDf5LS1yqThAs9Pt5f7HK1JkQZhwPZWpcq18b81QbRF";
-    var TFS = {"1m":["minute",1,120],"5m":["minute",5,120],"15m":["minute",15,120],"1h":["hour",1,72]};
+    var TFS = {"1m":["minute",1,200],"5m":["minute",5,200],"15m":["minute",15,200],"1h":["hour",1,200]};
     var tf = "5m", candles = [], loading = false;
     function fmtPrice(n){
       if (n >= 0.01) return "$" + n.toFixed(4);
@@ -1446,36 +1447,64 @@
       var c = canvas.getContext("2d"); c.scale(dpr,dpr);
       c.fillStyle = "#0b0b10"; c.fillRect(0,0,w,h);
       if (!candles.length) return;
-      var padL = 14, padR = 86, padT = 22, padB = 34;
-      var min = Infinity, max = -Infinity;
-      candles.forEach(function(k){ min = Math.min(min,k[3]); max = Math.max(max,k[2]); });
-      var span = (max - min) || max * 0.1 || 1; min -= span*0.08; max += span*0.08; span = max-min;
-      function X(i){ return padL + (i + .5) * (w-padL-padR) / candles.length; }
-      function Y(v){ return padT + (max-v) / span * (h-padT-padB); }
+      var padL = 14, padR = w < 560 ? 88 : 108, padT = 20, padB = 36;
+      var plotW = w - padL - padR, plotH = h - padT - padB;
+      var min = Infinity, max = -Infinity, maxVol = 0;
+      candles.forEach(function(k){ min = Math.min(min,k[3]); max = Math.max(max,k[2]); maxVol = Math.max(maxVol, k[5] || 0); });
+      var span = (max - min) || max * 0.1 || 1; min -= span*0.07; max += span*0.07; span = max-min;
+      /* Normal chart zoom: reserve room for ~100 candles on desktop
+         (~60 on phone) and right-align, so a young pool with few
+         candles never stretches them huge across the whole width. */
+      var targetSlots = w < 560 ? 60 : 100;
+      var slots = Math.max(candles.length, targetSlots);
+      var slot = plotW / slots;
+      var startX = padL + plotW - slot * candles.length;
+      function X(i){ return startX + (i + .5) * slot; }
+      function Y(v){ return padT + (max-v) / span * plotH; }
       c.font = "12px 'IBM Plex Mono',monospace"; c.textAlign = "left";
-      for (var g=0; g<=4; g++){
-        var v = min + span*g/4, y = Y(v);
-        c.strokeStyle = "rgba(255,255,255,.08)"; c.beginPath(); c.moveTo(padL,y); c.lineTo(w-padR,y); c.stroke();
+      for (var g=0; g<=5; g++){
+        var v = min + span*g/5, y = Y(v);
+        c.strokeStyle = "rgba(255,255,255,.08)"; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(padL,y); c.lineTo(w-padR,y); c.stroke();
         c.fillStyle = "#9b9587"; c.fillText(fmtPrice(v), w-padR+10, y+4);
       }
-      var bw = Math.max(2, (w-padL-padR)/candles.length*0.62);
+      /* vertical gridlines + time labels at even candle intervals */
+      var tickCount = Math.max(2, Math.min(5, Math.floor(slot * candles.length / 120)));
+      c.textAlign = "center";
+      for (var t=0; t<tickCount; t++){
+        var idx = Math.round(t * (candles.length-1) / Math.max(1,tickCount-1));
+        var tx = X(idx);
+        c.strokeStyle = "rgba(255,255,255,.05)";
+        c.beginPath(); c.moveTo(tx,padT); c.lineTo(tx,h-padB); c.stroke();
+        var d = new Date(candles[idx][0]*1000);
+        c.fillStyle = "#9b9587";
+        c.fillText(d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}),
+          Math.max(padL+28, Math.min(w-padR-28, tx)), h-13);
+      }
+      /* subtle volume bars along the bottom */
+      if (maxVol > 0){
+        var volH = plotH * 0.13;
+        candles.forEach(function(k,i){
+          var up = k[4] >= k[1];
+          c.fillStyle = up ? "rgba(87,211,138,.28)" : "rgba(229,50,45,.28)";
+          var vh = Math.max(1, (k[5]||0)/maxVol * volH);
+          c.fillRect(X(i)-Math.max(1,slot*0.62)/2, h-padB-vh, Math.max(1,slot*0.62), vh);
+        });
+      }
+      var bw = Math.max(1.5, Math.min(8, slot*0.62));
       candles.forEach(function(k,i){
         var up = k[4] >= k[1], col = up ? "#57d38a" : "#e5322d", x = X(i);
-        c.strokeStyle = col; c.lineWidth = 1.4;
+        c.strokeStyle = col; c.lineWidth = 1.2;
         c.beginPath(); c.moveTo(x,Y(k[2])); c.lineTo(x,Y(k[3])); c.stroke();
         c.fillStyle = col;
         var y1 = Y(Math.max(k[1],k[4])), y2 = Y(Math.min(k[1],k[4]));
-        c.fillRect(x-bw/2, y1, bw, Math.max(2,y2-y1));
+        c.fillRect(x-bw/2, y1, bw, Math.max(1.5,y2-y1));
       });
       var last = candles[candles.length-1][4], ly = Y(last);
-      c.strokeStyle = "rgba(232,179,75,.75)"; c.setLineDash([6,5]);
+      c.strokeStyle = "rgba(232,179,75,.75)"; c.setLineDash([6,5]); c.lineWidth = 1;
       c.beginPath(); c.moveTo(padL,ly); c.lineTo(w-padR,ly); c.stroke(); c.setLineDash([]);
-      c.fillStyle = "#e8b34b"; c.fillText(fmtPrice(last), w-padR+10, ly-8);
-      c.fillStyle = "#9b9587"; c.textAlign = "center";
-      [0, Math.floor(candles.length/2), candles.length-1].forEach(function(i){
-        var d = new Date(candles[i][0]*1000);
-        c.fillText(d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}), X(i), h-12);
-      });
+      c.fillStyle = "#e8b34b"; c.textAlign = "left";
+      c.fillText(fmtPrice(last), w-padR+10, Math.max(padT+10, ly-8));
     }
     function load(){
       if (loading) return; loading = true;

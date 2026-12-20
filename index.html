@@ -898,7 +898,7 @@
     c.fillText(u ? "@"+u : "@yourname", 540, 628);
     /* verdict pill */
     var v = verdict.word.replace(/[🎁🪨]/g,"").trim().toUpperCase();
-    var vlabel = (v === "UNLISTED") ? "SANTA IS WATCHING 👀" : v + (verdict.cls==="nice" ? " LIST 🎁" : verdict.cls==="naughty" ? " LIST 🪨" : "");
+    var vlabel = (verdict.cls==="nice") ? "DEGEN" : (v === "UNLISTED") ? "SANTA IS WATCHING 👀" : v + (verdict.cls==="naughty" ? " LIST 🪨" : "");
     c.font = "54px Anton,Impact,sans-serif";
     var vw = Math.min(920, c.measureText(vlabel).width + 90);
     c.fillStyle = verdict.cls==="naughty" ? "#e5322d" : verdict.cls==="nice" ? "#e8b34b" : "#2a2a30";
